@@ -9,6 +9,12 @@ tooling, plus reference notes for both Lua and Java modding.
   [ZomboidDecompiler](https://github.com/demiurgeQuantified/ZomboidDecompiler) fresh from its own
   GitHub releases and uses it to produce decompiled Project Zomboid sources/jars, so your IDE can
   navigate the Java classes your Lua calls into.
+- [setup-umbrella.ps1](setup-umbrella.ps1) — clones the [Umbrella](https://github.com/PZ-Umbrella/Umbrella)
+  EmmyLua stubs for the Lua API, used by the IDE and by `check_lua.ps1`.
+- [check_lua.ps1](check_lua.ps1) — runs the EmmyLua static analyzer over a mod's Lua against the
+  Umbrella stubs and the vanilla Lua.
+- [run_tests.ps1](run_tests.ps1) — runs a mod's `tests\*_spec.lua` unit tests with LuaJIT and
+  [testing/harness.lua](testing/harness.lua).
 - [MODDING.md](MODDING.md) — reference notes on the Build 42 mod folder structure, `mod.info`,
   the Lua/Java bridge, and common pitfalls.
 
@@ -22,6 +28,10 @@ latest release at setup time and both the downloaded tool and its output are git
 - Only for `setup-decompiler.ps1`:
   - **Java 17+** on `PATH` (ZomboidDecompiler's own requirement).
   - A JDK's `jar` tool on `PATH` (used to package the sources jar for IDE "attach sources").
+- Only for `run_tests.ps1`: **LuaJIT** on `PATH` (`winget install DEVCOM.LuaJIT`, then open a new
+  terminal).
+- Only for `check_lua.ps1`: the workspace `.emmyrc.json` from
+  [MODDING.md](MODDING.md#ctrlclick--go-to-definition-setup) and `setup-umbrella.ps1` run once.
 
 ## Setup
 
@@ -82,6 +92,20 @@ param([switch]$Undeploy)
 See [MODDING.md §2](MODDING.md#2-mod-folder-structure) for the exact folder layout `deploy_local.ps1`
 expects and produces, and [MODDING.md §5](MODDING.md#5-this-toolkits-scripts) for why this toolkit
 exists instead of a Gradle build.
+
+## Checking and testing a mod
+
+From the mod's folder:
+
+```powershell
+..\project-zomboid-mod-toolkit\check_lua.ps1   # static check, exits with 1 on errors
+..\project-zomboid-mod-toolkit\run_tests.ps1   # unit tests in tests\*_spec.lua
+```
+
+The harness API and the mock pattern are described in
+[MODDING.md §3](MODDING.md#static-check-and-unit-tests), testing in game in
+[Testing in debug mode](MODDING.md#testing-in-debug-mode) and publishing in
+[Publishing to the Workshop](MODDING.md#publishing-to-the-workshop).
 
 ## Why not Gradle?
 
